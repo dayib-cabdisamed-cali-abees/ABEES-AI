@@ -1,0 +1,24 @@
+from flask import Flask, request, jsonify, send_from_directory
+import abees_web_core as brain
+
+app = Flask(__name__)
+
+@app.route("/")
+def home():
+    return send_from_directory(".", "index.html")
+
+@app.route("/chat", methods=["POST"])
+def chat():
+    data = request.get_json(silent=True) or {}
+    message = str(data.get("message", "")).strip()
+    if not message:
+        return jsonify({"reply": "Fadlan qor su'aashaada."}), 400
+    try:
+        reply = brain.jawaab(brain.nadiifi(message))
+        return jsonify({"reply": str(reply)})
+    except Exception:
+        app.logger.exception("Chat error")
+        return jsonify({"reply": "Cilad ayaa dhacday."}), 500
+
+if __name__ == "__main__":
+    app.run(host="127.0.0.1", port=5000, debug=False)

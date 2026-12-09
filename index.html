@@ -1,0 +1,166 @@
+
+<!DOCTYPE html>
+<html lang="so">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#142c38">
+<title>ABEES AI - Little Lion</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#142c38;color:white;
+ font-family:Arial,sans-serif;height:100dvh;
+ display:flex;flex-direction:column;
+}
+header{
+ height:65px;background:#102530;
+ display:flex;align-items:center;justify-content:space-between;
+ padding:0 17px;border-bottom:1px solid #34505d;
+}
+.brand{display:flex;align-items:center;gap:10px;font-weight:bold;font-size:19px}
+.logo{
+ width:40px;height:40px;border-radius:50%;
+ background:#d5f8e2;color:#173d48;
+ display:grid;place-items:center;font-size:23px;
+}
+.actions{display:flex;gap:18px;font-size:23px}
+button{cursor:pointer;border:0}
+#chat{
+ flex:1;overflow-y:auto;padding:18px 14px;
+ display:flex;flex-direction:column;gap:16px;
+}
+.welcome{text-align:center;margin:auto;color:#d5e8e9}
+.welcome .lion{font-size:55px}
+.welcome h2{margin:8px}
+.message{
+ max-width:88%;padding:13px 15px;
+ border-radius:17px;line-height:1.55;
+ white-space:pre-wrap;overflow-wrap:anywhere;
+}
+.bot{align-self:flex-start;background:#294653;border-bottom-left-radius:4px}
+.user{align-self:flex-end;background:#d9e9e9;color:#172d36;border-bottom-right-radius:4px}
+footer{
+ padding:12px 13px 18px;background:#102530;
+ border-top:1px solid #34505d;
+}
+.inputbox{
+ display:flex;align-items:center;gap:9px;
+ background:#fff;border-radius:25px;padding:6px 7px 6px 17px;
+}
+input, textarea{
+ flex:1;min-width:0;border:0;outline:0;
+ font-size:16px;padding:10px 0;color:#172d36;
+}
+#send{
+ width:43px;height:43px;border-radius:50%;
+ background:#193b49;color:white;font-size:20px;
+}
+.note{text-align:center;color:#a9c2c9;font-size:11px;margin-top:10px}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="brand">
+  <div class="logo">🦁</div>
+  <div>ABEES AI</div>
+ </div>
+ <div class="actions">
+  <button onclick="newChat()" title="New chat">＋</button>
+  <button onclick="alert('ABEES AI - Little Lion')" title="About">⋮</button>
+ </div>
+</header>
+
+<main id="chat">
+ <div class="welcome" id="welcome">
+  <div class="lion">🦁</div>
+  <h2>ABEES AI</h2>
+  <p>Ku soo dhowow Libaaxa Yar!</p>
+  <p>Sideen maanta kuu caawin karaa?</p>
+ </div>
+</main>
+
+<footer>
+ <div class="inputbox">
+  <textarea id="message" rows="1" placeholder="Fariintaada halkan ku qor..." autocomplete="off"></textarea>
+  <button id="send" onclick="sendMessage()">➤</button>
+ </div>
+ <div class="note">ABEES AI • Little Lion</div>
+</footer>
+
+<script>
+const chat = document.getElementById("chat");
+const input = document.getElementById("message");
+const send = document.getElementById("send");
+let sending = false;
+
+function addMessage(text, type) {
+    const welcome = document.getElementById("welcome");
+    if (welcome) welcome.remove();
+
+    const bubble = document.createElement("div");
+    bubble.className = "message " + type;
+    bubble.textContent = text;
+    chat.appendChild(bubble);
+    chat.scrollTop = chat.scrollHeight;
+    return bubble;
+}
+
+async function sendMessage() {
+    const text = input.value.trim();
+    if (!text || sending) return;
+
+    addMessage(text, "user");
+    input.value = "";
+    sending = true;
+    send.disabled = true;
+
+    const waiting = addMessage("ABEES AI ayaa fikiraya...", "bot");
+
+    try {
+        const response = await fetch("/chat", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({message: text})
+        });
+
+        const data = await response.json();
+        waiting.textContent = data.reply || "Jawaab lama helin.";
+    } catch (error) {
+        waiting.textContent = "Xiriirka ABEES AI wuu go'ay. Fadlan mar kale isku day.";
+    } finally {
+        sending = false;
+        send.disabled = false;
+        input.focus();
+    }
+}
+
+function newChat() {
+    chat.innerHTML = `
+        <div class="welcome" id="welcome">
+            <div class="lion"></div>
+            <h2>ABEES AI</h2>
+            <p>Ku soo dhowow Libaaxa Yar!</p>
+            <p>Sideen maanta kuu caawin karaa?</p>
+        </div>`;
+    input.value = "";
+    input.focus();
+}
+
+input.addEventListener("keydown", function(e) {
+    if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+    }
+});
+
+input.addEventListener("input", function() {
+    this.style.height = "auto";
+    this.style.height = Math.min(this.scrollHeight, 140) + "px";
+});
+</script>
+
+</body>
+</html>
+
