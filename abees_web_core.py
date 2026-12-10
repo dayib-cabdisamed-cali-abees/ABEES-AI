@@ -90,10 +90,10 @@ def xisaab(q):
         maalmo = int(saacado // 24)
         haraaga = saacado % 24
         return f'{saacado:g} saacadood waxay u dhigantaa {maalmo} maalmood iyo {haraaga:g} saacadood.'
-    m = re.search('(?<!\\w)\\d+(?:\\.\\d+)?(?:\\s*[+\\-*/x×÷]\\s*\\d+(?:\\.\\d+)?)+', qoraal)
+    m = re.search(r'(?<!\w)\d+(?:\.\d+)?(?:\s*[+\-*/xX×]\s*\d+(?:\.\d+)?)+', qoraal)
     if not m:
         return None
-    qaacido = m.group().replace('x', '*').replace('×', '*').replace('÷', '/')
+    qaacido = m.group().replace("×", "*").replace("x", "*").replace("X", "*")
     hawlgallo = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv}
     try:
         geed = ast.parse(qaacido, mode='eval')

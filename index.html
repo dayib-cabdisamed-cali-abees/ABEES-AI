@@ -95,6 +95,24 @@ const input = document.getElementById("message");
 const send = document.getElementById("send");
 let sending = false;
 
+
+function cleanReply(value) {
+    return String(value ?? "")
+        .replace(/\r\n?/g, "\n")
+        .replace(/```[a-zA-Z0-9_-]*\n?/g, "")
+        .replace(/```/g, "")
+        .replace(/^#{1,6}\s+/gm, "")
+        .replace(/\*\*(.*?)\*\*/g, "$1")
+        .replace(/__(.*?)__/g, "$1")
+        .replace(/\*([^\s*][^*\n]*?[^\s*])\*/g, "$1")
+        .replace(/^\s*[-*+]\s+/gm, "• ")
+        .replace(/^\s*>\s?/gm, "")
+        .replace(/`([^`]+)`/g, "$1")
+        .replace(/[ \t]+\n/g, "\n")
+        .replace(/\n{3,}/g, "\n\n")
+        .trim();
+}
+
 function addMessage(text, type) {
     const welcome = document.getElementById("welcome");
     if (welcome) welcome.remove();
@@ -126,7 +144,7 @@ async function sendMessage() {
         });
 
         const data = await response.json();
-        waiting.textContent = data.reply || "Jawaab lama helin.";
+        waiting.textContent = cleanReply(data.reply || "Jawaab lama helin.");
     } catch (error) {
         waiting.textContent = "Xiriirka ABEES AI wuu go'ay. Fadlan mar kale isku day.";
     } finally {
