@@ -7,6 +7,10 @@ app = Flask(__name__)
 def home():
     return send_from_directory(".", "index.html")
 
+@app.route("/robots.txt")
+def robots():
+    return send_from_directory(".", "robots.txt", mimetype="text/plain")
+
 @app.route("/chat", methods=["POST"])
 def chat():
     data = request.get_json(silent=True) or {}
