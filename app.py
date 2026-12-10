@@ -24,5 +24,19 @@ def chat():
         app.logger.exception("Chat error")
         return jsonify({"reply": "Cilad ayaa dhacday."}), 500
 
+
+
+@app.route("/sitemap.xml")
+def sitemap():
+    xml = '''<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://abees-ai.onrender.com/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+</urlset>'''
+    return app.response_class(xml, mimetype="application/xml")
+
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=5000, debug=False)
