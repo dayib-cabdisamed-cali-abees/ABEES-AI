@@ -5,6 +5,8 @@ import pathlib
 import urllib.request
 import urllib.error
 import time
+from datetime import datetime
+from zoneinfo import ZoneInfo
 MAGACA_AI = 'ABEES AI 🦁'
 AASAASAHA = 'Dayib Cabdisamed Cali Abees'
 BILOWGA_FIKRADA = 'Dhammaadkii 2024'
@@ -117,6 +119,70 @@ def xisaab(q):
     except Exception:
         return None
 
+
+
+def world_clock_jawaab(q):
+    magaalooyin = {
+        "muqdisho": "Africa/Mogadishu",
+        "mogadishu": "Africa/Mogadishu",
+        "hargeysa": "Africa/Mogadishu",
+        "hargeisa": "Africa/Mogadishu",
+        "nairobi": "Africa/Nairobi",
+        "kampala": "Africa/Kampala",
+        "addis ababa": "Africa/Addis_Ababa",
+        "qaahira": "Africa/Cairo",
+        "cairo": "Africa/Cairo",
+        "london": "Europe/London",
+        "paris": "Europe/Paris",
+        "berlin": "Europe/Berlin",
+        "istanbul": "Europe/Istanbul",
+        "moscow": "Europe/Moscow",
+        "riyadh": "Asia/Riyadh",
+        "dubai": "Asia/Dubai",
+        "doha": "Asia/Qatar",
+        "makkah": "Asia/Riyadh",
+        "mecca": "Asia/Riyadh",
+        "delhi": "Asia/Kolkata",
+        "mumbai": "Asia/Kolkata",
+        "karachi": "Asia/Karachi",
+        "dhaka": "Asia/Dhaka",
+        "beijing": "Asia/Shanghai",
+        "shanghai": "Asia/Shanghai",
+        "tokyo": "Asia/Tokyo",
+        "seoul": "Asia/Seoul",
+        "singapore": "Asia/Singapore",
+        "jakarta": "Asia/Jakarta",
+        "sydney": "Australia/Sydney",
+        "melbourne": "Australia/Melbourne",
+        "toronto": "America/Toronto",
+        "new york": "America/New_York",
+        "washington": "America/New_York",
+        "los angeles": "America/Los_Angeles",
+        "chicago": "America/Chicago",
+        "houston": "America/Chicago",
+        "denver": "America/Denver",
+        "honolulu": "Pacific/Honolulu",
+        "auckland": "Pacific/Auckland"
+    }
+
+    ereyo = ["saacad", "saacadda", "waqtiga", "waqti", "time",
+             "clock", "الساعة", "الوقت"]
+
+    if not any(e in q for e in ereyo):
+        return None
+
+    for magaalo in sorted(magaalooyin, key=len, reverse=True):
+        if magaalo in q:
+            hadda = datetime.now(ZoneInfo(magaalooyin[magaalo]))
+            saacad = hadda.strftime("%H:%M:%S")
+            taariikh = hadda.strftime("%d-%m-%Y")
+            if 6 <= hadda.hour < 18:
+                xaalad = "Maalin"
+            else:
+                xaalad = "Habeen"
+            return f"Saacadda {magaalo.title()} waa {saacad}. Taariikhda: {taariikh}. Xaaladda: {xaalad}."
+    return None
+
 def jawaab(q):
     if q in ['bax', 'exit', 'quit']:
         return '__BAX__'
@@ -133,6 +199,10 @@ def jawaab(q):
             return 'Dayib Cabdisamed Cali Abees هو مؤسس ومبتكر مشروع ABEES AI.'
         else:
             return 'Dayib Cabdisamed Cali Abees is the founder and creator of ABEES AI, the Little Lion. The project idea began in late 2024.'
+    waqtiga = world_clock_jawaab(q)
+    if waqtiga is not None:
+        return waqtiga
+
     natiijo = xisaab(q)
     if natiijo is not None:
         return natiijo
