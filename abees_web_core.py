@@ -55,30 +55,68 @@ def nadiifi(qoraal):
 
 def gemini_jawaab(su_aal):
     global taariikh
+
     fariimo = taariikh + [{'role': 'user', 'parts': [{'text': su_aal}]}]
-    xog = {'systemInstruction': {'parts': [{'text': SYSTEM_PROMPT}]}, 'contents': fariimo, 'generationConfig': {'maxOutputTokens': 1024, 'temperature': 0.6}}
-    codsi = urllib.request.Request(URL, data=json.dumps(xog).encode('utf-8'), headers={'Content-Type': 'application/json', 'x-goog-api-key': API_KEY}, method='POST')
-    for isku_day in range(2):
+    xog = {
+        'systemInstruction': {'parts': [{'text': SYSTEM_PROMPT}]},
+        'contents': fariimo,
+        'generationConfig': {
+            'maxOutputTokens': 1024,
+            'temperature': 0.6
+        }
+    }
+
+    for isku_day in range(3):
+        codsi = urllib.request.Request(
+            URL,
+            data=json.dumps(xog).encode('utf-8'),
+            headers={
+                'Content-Type': 'application/json',
+                'x-goog-api-key': API_KEY
+            },
+            method='POST'
+        )
+
         try:
             with urllib.request.urlopen(codsi, timeout=90) as jawaab:
                 natiijo = json.loads(jawaab.read().decode('utf-8'))
+
             musharax = natiijo.get('candidates', [{}])[0]
             qaybo = musharax.get('content', {}).get('parts', [])
-            qoraal = '\n'.join((qeyb.get('text', '') for qeyb in qaybo if 'text' in qeyb)).strip()
+            qoraal = '\\n'.join(
+                qeyb.get('text', '')
+                for qeyb in qaybo if 'text' in qeyb
+            ).strip()
+
             if not qoraal:
                 return 'Waan ka xumahay, jawaab qoraal ah ma helin.'
-            taariikh.extend([{'role': 'user', 'parts': [{'text': su_aal}]}, {'role': 'model', 'parts': [{'text': qoraal}]}])
+
+            taariikh.extend([
+                {'role': 'user', 'parts': [{'text': su_aal}]},
+                {'role': 'model', 'parts': [{'text': qoraal}]}
+            ])
             taariikh = taariikh[-12:]
             return qoraal
+
         except urllib.error.HTTPError as qalad:
-            if qalad.code == 503 and isku_day == 0:
-                print('\nABEES AI: ABEES AI hadda wuu mashquulsan yahay. Fadlan sug.')
-                print('Waxaan mar kale isku dayayaa...')
-                time.sleep(4)
+            if qalad.code in (429, 500, 502, 503, 504) and isku_day < 2:
+                sug = 2 if isku_day == 0 else 4
+                print('Gemini hadda wuu mashquulsan yahay. Waxaan mar kale isku dayayaa...')
+                time.sleep(sug)
                 continue
             return 'Cilad ayaa ku timid ABEES AI (HTTP ' + str(qalad.code) + ').'
-        except Exception as qalad:
+
+        except (urllib.error.URLError, TimeoutError) as qalad:
+            if isku_day < 2:
+                sug = 2 if isku_day == 0 else 4
+                print('Xiriirku wuu gaabis yahay. Mar kale ayaan isku dayayaa...')
+                time.sleep(sug)
+                continue
             return 'Xiriirka internetka ama Gemini ayaa cilad leh: ' + str(qalad)
+
+        except Exception as qalad:
+            return 'Cilad ayaa ku timid ABEES AI: ' + str(qalad)
+
     return 'Waan ka xumahay, ABEES AI hadda lama heli karo.'
 
 def xisaab(q):
