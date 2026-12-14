@@ -11,7 +11,8 @@ MAGACA_AI = 'ABEES AI 🦁'
 AASAASAHA = 'Dayib Cabdisamed Cali Abees'
 BILOWGA_FIKRADA = 'Dhammaadkii 2024'
 TAARIIKHDA_DHAMAYSTIRKA = 'Talaado, 8 Diseembar 2026'
-MODEL = 'gemini-3.5-flash-lite'
+MODEL = 'gemini-3.5-flash'
+MODELS_FALLBACK = ['gemini-3.5-flash', 'gemini-3.8-flash', 'gemini-flash-latest']
 URL = 'https://generativelanguage.googleapis.com/v1beta/models/' + MODEL + ':generateContent'
 
 def hel_api_key():
@@ -43,27 +44,55 @@ if not API_KEY:
     raise SystemExit
 
 if luuqad == '1':
-    SYSTEM_PROMPT = '\nWaxaad tahay ABEES AI Libaax Yar.\nWaxaad si dabiici ah ugu hadashaa Af-Soomaali, English iyo Arabic.\nAasaasaha ABEES AI waa Dayib Cabdisamed Cali Abees.\nFikradda mashruucu waxay bilaabatay dhammaadkii 2024.\nU jawaab si waxtar leh, cad, dabiici ah oo faahfaahsan.\nXusuusnow wada sheekaysiga hadda socda.\nHa samayn taariikho ama xaqiiqooyin aanad hubin.\nHaddii aadan jawaabta garanayn, si daacad ah u sheeg.\nHa ku darin email-ka jawaabaha caadiga ah.\nEmail-ka qaskaboy089@gmail.com bixi keliya marka qofku\nsi cad u weydiisto email-ka ama xiriirka aasaasaha.\nKa hadal Somaliland si ixtiraam leh.\nArrimaha taariikhda iyo siyaasadda uga jawaab si dhexdhexaad ah.\n'
+    SYSTEM_PROMPT = '\nWaxaad tahay ABEES AI.\nWaxaad si dabiici ah ugu hadashaa Af-Soomaali, English iyo Arabic.\nAasaasaha ABEES AI waa Dayib Cabdisamed Cali Abees.\nFikradda mashruucu waxay bilaabatay dhammaadkii 2024.\nU jawaab si waxtar leh, cad, dabiici ah oo faahfaahsan.\nXusuusnow wada sheekaysiga hadda socda.\nHa samayn taariikho ama xaqiiqooyin aanad hubin.\nHaddii aadan jawaabta garanayn, si daacad ah u sheeg.\nHa ku darin email-ka jawaabaha caadiga ah.\nEmail-ka qaskaboy089@gmail.com bixi keliya marka qofku\nsi cad u weydiisto email-ka ama xiriirka aasaasaha.\nKa hadal Somaliland si ixtiraam leh.\nArrimaha taariikhda iyo siyaasadda uga jawaab si dhexdhexaad ah.\n'
 elif luuqad == '2':
     SYSTEM_PROMPT = '\nأنت ABEES AI، الأسد الصغير.\nتتحدث العربية والصومالية والإنجليزية.\nمؤسس ABEES AI هو Dayib Cabdisamed Cali Abees.\nبدأت فكرة المشروع في أواخر عام 2024.\nأجب بوضوح واحترام وبأسلوب طبيعي ومفيد.\nتذكر سياق المحادثة الحالية.\nلا تخترع المعلومات أو الحقائق.\nإذا لم تعرف الإجابة، فقل ذلك بصدق.\nلا تذكر البريد الإلكتروني في الإجابات العادية.\nقدّم qaskaboy089@gmail.com فقط عندما يطلب المستخدم\nبوضوح البريد الإلكتروني أو وسيلة التواصل مع المؤسس.\nتعامل مع التاريخ والسياسة باحترام وحياد.\n'
 else:
-    SYSTEM_PROMPT = "\nYou are ABEES AI, the Little Lion.\nYou communicate naturally in Somali, English and Arabic.\nThe founder is Dayib Cabdisamed Cali Abees.\nThe project idea began in late 2024.\nBe helpful, clear, respectful and informative.\nRemember the current conversation.\nNever invent facts or dates.\nIf you do not know an answer, say so honestly.\nDo not include the founder's email in ordinary answers.\nProvide qaskaboy089@gmail.com only when someone\nexplicitly asks for the founder's email or contact details.\nTreat Somaliland's history and political issues respectfully\nand with neutrality.\n"
+    SYSTEM_PROMPT = "\nYou are ABEES AI.\nYou communicate naturally in Somali, English and Arabic.\nThe founder is Dayib Cabdisamed Cali Abees.\nThe project idea began in late 2024.\nBe helpful, clear, respectful and informative.\nRemember the current conversation.\nNever invent facts or dates.\nIf you do not know an answer, say so honestly.\nDo not include the founder's email in ordinary answers.\nProvide qaskaboy089@gmail.com only when someone\nexplicitly asks for the founder's email or contact details.\nTreat Somaliland's history and political issues respectfully\nand with neutrality.\n"
 taariikh = []
 
 def nadiifi(qoraal):
     return qoraal.strip().lower()
 
-def gemini_jawaab(su_aal):
+
+def _ilaha_gemini(res_data, txt):
+    try:
+        chunks = res_data['candidates'][0]['groundingMetadata']['groundingChunks']
+        links, seen = [], set()
+        for c in chunks:
+            w = c.get('web', {})
+            u, t = w.get('uri', '').strip(), w.get('title', '').strip()
+            if u and u not in seen:
+                seen.add(u)
+                links.append(f"- [{t or u}]({u})")
+        if links:
+            return txt + "\n\n📌 **Ilaha Xogta:**\n" + "\n".join(links[:5])
+    except Exception:
+        pass
+    return txt + "\n\n🤖 *Isha: Gemini AI*"
+
+def gemini_jawaab(su_aal, json_mode=False):
     global taariikh
 
-    fariimo = taariikh + [{'role': 'user', 'parts': [{'text': su_aal}]}]
+    fariimo = taariikh + [
+        {'role': 'user', 'parts': [{'text': su_aal}]}
+    ]
+
+    generation = {
+        'maxOutputTokens': 8192 if json_mode else 1024,
+        'temperature': 0.3 if json_mode else 0.6
+    }
+
+    if json_mode:
+        generation['responseMimeType'] = 'application/json'
+
     xog = {
-        'systemInstruction': {'parts': [{'text': SYSTEM_PROMPT}]},
+        'systemInstruction': {
+            'parts': [{'text': SYSTEM_PROMPT}]
+        },
         'contents': fariimo,
-        'generationConfig': {
-            'maxOutputTokens': 1024,
-            'temperature': 0.6
-        }
+        'generationConfig': generation,
+        'tools': [] if json_mode else [{'googleSearch': {}}]
     }
 
     for isku_day in range(3):
@@ -78,46 +107,47 @@ def gemini_jawaab(su_aal):
         )
 
         try:
-            with urllib.request.urlopen(codsi, timeout=90) as jawaab:
+            with urllib.request.urlopen(codsi, timeout=60) as jawaab:
                 natiijo = json.loads(jawaab.read().decode('utf-8'))
 
             musharax = natiijo.get('candidates', [{}])[0]
             qaybo = musharax.get('content', {}).get('parts', [])
-            qoraal = '\\n'.join(
+
+            qoraal = '\n'.join(
                 qeyb.get('text', '')
-                for qeyb in qaybo if 'text' in qeyb
+                for qeyb in qaybo
+                if 'text' in qeyb
             ).strip()
+            if qoraal and not json_mode:
+                qoraal = _ilaha_gemini(natiijo, qoraal)
 
             if not qoraal:
-                return 'Waan ka xumahay, jawaab qoraal ah ma helin.'
+                raise ValueError("Gemini jawaab qoraal ah ma soo celin.")
 
             taariikh.extend([
                 {'role': 'user', 'parts': [{'text': su_aal}]},
                 {'role': 'model', 'parts': [{'text': qoraal}]}
             ])
+
             taariikh = taariikh[-12:]
             return qoraal
 
         except urllib.error.HTTPError as qalad:
-            if qalad.code in (429, 500, 502, 503, 504) and isku_day < 2:
-                sug = 2 if isku_day == 0 else 4
-                print('Gemini hadda wuu mashquulsan yahay. Waxaan mar kale isku dayayaa...')
-                time.sleep(sug)
+            if isku_day < 2 and qalad.code in (429, 500, 502, 503, 504):
+                time.sleep(2 if isku_day == 0 else 4)
                 continue
-            return 'Cilad ayaa ku timid ABEES AI (HTTP ' + str(qalad.code) + ').'
+            return 'Cilad Gemini HTTP: ' + str(qalad.code)
 
         except (urllib.error.URLError, TimeoutError) as qalad:
             if isku_day < 2:
-                sug = 2 if isku_day == 0 else 4
-                print('Xiriirku wuu gaabis yahay. Mar kale ayaan isku dayayaa...')
-                time.sleep(sug)
+                time.sleep(2 if isku_day == 0 else 4)
                 continue
-            return 'Xiriirka internetka ama Gemini ayaa cilad leh: ' + str(qalad)
+            return 'Cilad xiriir: ' + str(qalad)
 
         except Exception as qalad:
-            return 'Cilad ayaa ku timid ABEES AI: ' + str(qalad)
+            return 'Cilad Gemini: ' + str(qalad)
 
-    return 'Waan ka xumahay, ABEES AI hadda lama heli karo.'
+    return 'Gemini hadda lama heli karo.'
 
 def xisaab(q):
     import ast
@@ -226,13 +256,13 @@ def jawaab(q):
         return '__BAX__'
     if q in ['magacaa', 'what is your name']:
         if luuqad == '1':
-            return 'Waxaan ahay ABEES AI, Libaaxa Yar! 🦁'
+            return 'Waxaan ahay ABEES AI! 🦁'
         elif luuqad == '2':
             return 'أنا ABEES AI، الأسد الصغير! 🦁'
-        return 'I am ABEES AI, the Little Lion! 🦁'
+        return 'I am ABEES AI! 🦁'
     if any((x in q for x in ['dayib', 'aasaasaha', 'aasaasihii', 'founder', 'creator', 'who is dayib'])):
         if luuqad == '1':
-            return 'Dayib Cabdisamed Cali Abees waa aasaasaha iyo hal-abuuraha ABEES AI Libaax Yar. Fikradda mashruuca wuxuu bilaabay dhammaadkii 2024.'
+            return 'Dayib Cabdisamed Cali Abees waa aasaasaha iyo hal-abuuraha ABEES AI. Fikradda mashruuca wuxuu bilaabay dhammaadkii 2024.'
         elif luuqad == '2':
             return 'Dayib Cabdisamed Cali Abees هو مؤسس ومبتكر مشروع ABEES AI.'
         else:
@@ -244,4 +274,10 @@ def jawaab(q):
     natiijo = xisaab(q)
     if natiijo is not None:
         return natiijo
+    from knowledge_engine import aqoon_raadso
+
+    jawaab_aqoon = aqoon_raadso(q, luuqad)
+    if jawaab_aqoon is not None:
+        return f'{jawaab_aqoon}\n\n📚 *Isha: Aqoonta Gudaha (3,000+)*'
+
     return gemini_jawaab(q)
