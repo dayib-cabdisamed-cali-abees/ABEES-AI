@@ -12,7 +12,6 @@ AASAASAHA = 'Dayib Cabdisamed Cali Abees'
 BILOWGA_FIKRADA = 'Dhammaadkii 2024'
 TAARIIKHDA_DHAMAYSTIRKA = 'Talaado, 8 Diseembar 2026'
 MODEL = 'gemini-3.5-flash'
-MODELS_FALLBACK = ['gemini-3.5-flash', 'gemini-3.8-flash', 'gemini-flash-latest']
 URL = 'https://generativelanguage.googleapis.com/v1beta/models/' + MODEL + ':generateContent'
 
 def hel_api_key():
@@ -107,7 +106,7 @@ def gemini_jawaab(su_aal, json_mode=False):
         )
 
         try:
-            with urllib.request.urlopen(codsi, timeout=60) as jawaab:
+            with urllib.request.urlopen(codsi, timeout=90) as jawaab:
                 natiijo = json.loads(jawaab.read().decode('utf-8'))
 
             musharax = natiijo.get('candidates', [{}])[0]
