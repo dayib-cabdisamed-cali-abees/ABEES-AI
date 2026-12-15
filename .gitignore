@@ -1,0 +1,9 @@
+.env
+.env.*
+.env,
+secret_names
+__pycache__/
+_pycache_/
+*.py[cod]
+backups/
+knowledge_base/knowledge.*.json

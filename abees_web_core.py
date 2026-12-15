@@ -251,6 +251,21 @@ def world_clock_jawaab(q):
     return None
 
 def jawaab(q):
+    global luuqad
+    import re
+    qoraal = str(q).lower()
+    if any("\u0600" <= xaraf <= "\u06ff" for xaraf in qoraal):
+        luuqad = "2"
+    else:
+        erayo_ingiriisi = {
+            "hello", "hi", "what", "who", "where", "when", "why",
+            "how", "is", "are", "the", "of", "and", "in", "to",
+            "define", "explain", "tell", "please", "economics",
+            "history", "science", "capital", "country", "language"
+        }
+        erayada = set(re.findall(r"[a-z]+", qoraal))
+        luuqad = "3" if erayada & erayo_ingiriisi else "1"
+
     if q in ['bax', 'exit', 'quit']:
         return '__BAX__'
     if q in ['magacaa', 'what is your name']:
