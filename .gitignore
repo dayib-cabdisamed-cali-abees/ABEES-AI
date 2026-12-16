@@ -1,9 +1,31 @@
+# Secrets and environment files
 .env
 .env.*
 .env,
-secret_names
+.groq_api_key
+**/.groq_api_key
+
+# Credentials and private keys
+serviceAccountKey.json
+serviceAccountkey.json
+**/serviceAccountKey.json
+**/serviceAccountkey.json
+*service-account*.json
+*.pem
+*.p12
+*.key
+*.keystore
+
+# Python generated files
 __pycache__/
-_pycache_/
 *.py[cod]
+
+# Backups and archived knowledge versions
 backups/
 knowledge_base/knowledge.*.json
+
+# Accidental terminal files
+PY
+]
+}
+secret_names

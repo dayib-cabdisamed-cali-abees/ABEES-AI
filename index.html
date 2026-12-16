@@ -1,184 +1,410 @@
-
 <!DOCTYPE html>
 <html lang="so">
 <head>
-<meta charset="UTF-8"> <meta name="google-site-verification" content="_hnmqQsxkGUF0_MyID0dFl-KkLLZkP4z-if_kWGc2LU" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<meta name="google-site-verification" content="_hnmqQsxkGUF0_MyID0dFl-KkLLZkP4z-if_kWGc2LU" />
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#142c38">
-<title>ABEES AI - Little Lion</title>
+<meta name="description" content="ABEES AI - Kaaliye caqli macmal ah.">
+<title>ABEES AI</title>
 <style>
+:root {
+  --bg:#142c38; --panel:#102530; --panel2:#203d49;
+  --text:#f4f8f9; --muted:#a9c2c9; --accent:#d5f8e2;
+  --user:#d9e9e9; --usertext:#172d36; --border:#34505d;
+}
+body.light {
+  --bg:#edf3f5; --panel:#fff; --panel2:#e2ecef;
+  --text:#172d36; --muted:#607982; --accent:#d5f8e2;
+  --user:#d9e9e9; --usertext:#172d36; --border:#c6d7dc;
+}
 *{box-sizing:border-box}
 body{
- margin:0;background:#142c38;color:white;
- font-family:Arial,sans-serif;height:100dvh;
- display:flex;flex-direction:column;
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Arial,sans-serif;height:100dvh;
+  display:flex;overflow:hidden;
 }
+button{cursor:pointer;border:0;font:inherit}
+#sidebar{
+  width:270px;flex-shrink:0;background:var(--panel);
+  border-right:1px solid var(--border);display:flex;
+  flex-direction:column;padding:15px;gap:12px;
+}
+.sidehead{display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:9px;font-weight:bold;font-size:19px}
+.logo{width:38px;height:38px;border-radius:50%;background:var(--accent);
+  display:grid;place-items:center;font-size:23px}
+.newchat,.sidebutton{
+  padding:11px;border-radius:10px;background:var(--panel2);
+  color:var(--text);text-align:left;
+}
+.newchat{border:1px solid var(--border)}
+.side-label{font-size:12px;color:var(--muted);margin-top:8px}
+#history{overflow:auto;display:flex;flex-direction:column;gap:5px}
+.history-item{
+  background:transparent;color:var(--text);padding:10px;
+  text-align:left;border-radius:8px;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap;
+}
+.history-item.active,.history-item:hover{background:var(--panel2)}
+.sidebottom{margin-top:auto;display:grid;gap:8px}
+#main{min-width:0;flex:1;display:flex;flex-direction:column}
 header{
- height:65px;background:#102530;
- display:flex;align-items:center;justify-content:space-between;
- padding:0 17px;border-bottom:1px solid #34505d;
+  min-height:65px;background:var(--panel);display:flex;
+  align-items:center;justify-content:space-between;
+  padding:0 17px;border-bottom:1px solid var(--border);gap:10px;
 }
-.brand{display:flex;align-items:center;gap:10px;font-weight:bold;font-size:19px}
-.logo{
- width:40px;height:40px;border-radius:50%;
- background:#d5f8e2;color:#173d48;
- display:grid;place-items:center;font-size:23px;
+.header-left{display:flex;align-items:center;gap:12px}
+.actions{display:flex;gap:8px}
+.actions button{
+  width:39px;height:39px;border-radius:50%;
+  background:var(--panel2);color:var(--text);font-size:18px;
 }
-.actions{display:flex;gap:18px;font-size:23px}
-button{cursor:pointer;border:0}
 #chat{
- flex:1;overflow-y:auto;padding:18px 14px;
- display:flex;flex-direction:column;gap:16px;
+  flex:1;overflow-y:auto;padding:22px  max(14px, calc((100% - 850px)/2));
+  display:flex;flex-direction:column;gap:17px;
 }
-.welcome{text-align:center;margin:auto;color:#d5e8e9}
+.welcome{text-align:center;margin:auto;color:var(--muted);padding:25px}
 .welcome .lion{font-size:55px}
-.welcome h2{margin:8px}
-.message{
- max-width:88%;padding:13px 15px;
- border-radius:17px;line-height:1.55;
- white-space:pre-wrap;overflow-wrap:anywhere;
+.welcome h2{color:var(--text);margin:10px}
+.message{max-width:min(88%,760px);padding:13px 15px;
+  border-radius:17px;line-height:1.6;white-space:pre-wrap;
+  overflow-wrap:anywhere;position:relative}
+.message.bot{align-self:flex-start;background:var(--panel2);
+  border-bottom-left-radius:4px}
+.message.user{align-self:flex-end;background:var(--user);
+  color:var(--usertext);border-bottom-right-radius:4px}
+.message-tools{display:flex;gap:7px;margin-top:8px}
+.message-tools button{
+  color:var(--muted);background:transparent;font-size:12px;padding:3px 5px
 }
-.bot{align-self:flex-start;background:#294653;border-bottom-left-radius:4px}
-.user{align-self:flex-end;background:#d9e9e9;color:#172d36;border-bottom-right-radius:4px}
+.message-tools button:hover{color:var(--text)}
 footer{
- padding:12px 13px 18px;background:#102530;
- border-top:1px solid #34505d;
+  padding:12px 14px 17px;background:var(--panel);
+  border-top:1px solid var(--border)
 }
+.input-wrap{max-width:850px;margin:auto}
 .inputbox{
- display:flex;align-items:center;gap:9px;
- background:#fff;border-radius:25px;padding:6px 7px 6px 17px;
+  display:flex;align-items:flex-end;gap:8px;background:var(--bg);
+  border:1px solid var(--border);border-radius:22px;padding:7px 8px 7px 16px
 }
-input, textarea{
- flex:1;min-width:0;border:0;outline:0;
- font-size:16px;padding:10px 0;color:#172d36;
+textarea{
+  flex:1;min-width:0;max-height:160px;resize:none;border:0;outline:0;
+  background:transparent;color:var(--text);font:16px Arial,sans-serif;
+  padding:10px 0;line-height:1.4
 }
-#send{
- width:43px;height:43px;border-radius:50%;
- background:#193b49;color:white;font-size:20px;
+textarea::placeholder{color:var(--muted)}
+.input-actions{display:flex;gap:5px;align-items:center}
+.input-actions button{
+  width:42px;height:42px;border-radius:50%;
+  background:var(--panel2);color:var(--text);font-size:18px
 }
-.note{text-align:center;color:#a9c2c9;font-size:11px;margin-top:10px}
+#send{background:#28604e;color:white}
+#send:disabled{opacity:.5;cursor:wait}
+.note{text-align:center;color:var(--muted);font-size:11px;margin-top:9px}
+#status{font-size:12px;color:var(--muted);text-align:center;min-height:16px}
+#mobileMenu{display:none}
+@media(max-width:700px){
+  #sidebar{position:fixed;z-index:5;inset:0 auto 0 0;
+    box-shadow:0 0 0 100vmax #0008}
+  #sidebar.hidden{display:none}
+  #mobileMenu{display:inline-block}
+  header{padding:0 11px}
+  #chat{padding:16px 12px}
+  .message{max-width:94%}
+}
 </style>
 </head>
 <body>
+<aside id="sidebar">
+  <div class="sidehead">
+    <div class="brand"><div class="logo">🦁</div><span>ABEES AI</span></div>
+    <button class="sidebutton" id="closeMenu" aria-label="Xir menu">✕</button>
+  </div>
+  <button class="newchat" id="newChat">＋ Wada sheekaysi cusub</button>
+  <div class="side-label">SHEEKOOYADII HORE</div>
+  <div id="history"></div>
+  <div class="sidebottom">
+    <button class="sidebutton" id="exportChats">↓ Soo dejiso sheekooyinka</button>
+    <button class="sidebutton" id="clearChats">Tirtir taariikhda</button>
+    <button class="sidebutton" id="themeButton">Beddel muuqaalka</button>
+  </div>
+</aside>
 
+<div id="main">
 <header>
- <div class="brand">
-  <div class="logo">🦁</div>
-  <div>ABEES AI</div>
- </div>
- <div class="actions">
-  <button onclick="newChat()" title="New chat">＋</button>
-  <button onclick="alert('ABEES AI - Little Lion')" title="About">⋮</button>
- </div>
+  <div class="header-left">
+    <button class="actions" id="mobileMenu" aria-label="Fur menu">☰</button>
+    <div class="brand"><div class="logo">🦁</div><span>ABEES AI</span></div>
+  </div>
+  <div class="actions">
+    <button id="headerNew" title="Sheeko cusub">＋</button>
+    <button id="headerTheme" title="Beddel muuqaalka">◐</button>
+  </div>
 </header>
 
 <main id="chat">
- <div class="welcome" id="welcome">
-  <div class="lion">🦁</div>
-  <h2>ABEES AI</h2>
-  <p>Ku soo dhowow Libaaxa Yar!</p>
-  <p>Sideen maanta kuu caawin karaa?</p>
- </div>
+  <div class="welcome" id="welcome">
+    <div class="lion">🦁</div>
+    <h2>ABEES AI</h2>
+    <p>Ku soo dhowow ABEES AI.</p>
+    <p>Sideen maanta kuu caawin karaa?</p>
+  </div>
 </main>
 
 <footer>
- <div class="inputbox">
-  <textarea id="message" rows="1" placeholder="Fariintaada halkan ku qor..." autocomplete="off"></textarea>
-  <button id="send" onclick="sendMessage()">➤</button>
- </div>
- <div class="note">ABEES AI • Little Lion</div>
+  <div class="input-wrap">
+    <div id="status"></div>
+    <div class="inputbox">
+      <textarea id="message" rows="1" placeholder="Fariintaada halkan ku qor..."
+        autocomplete="off"></textarea>
+      <div class="input-actions">
+        <button id="voice" title="Cod ku hadal" aria-label="Cod ku hadal">🎙</button>
+        <button id="send" title="Dir fariinta" aria-label="Dir">➤</button>
+      </div>
+    </div>
+    <div class="note">ABEES AI</div>
+  </div>
 </footer>
+</div>
 
 <script>
+"use strict";
+
 const chat = document.getElementById("chat");
 const input = document.getElementById("message");
 const send = document.getElementById("send");
+const historyBox = document.getElementById("history");
+const statusBox = document.getElementById("status");
+const sidebar = document.getElementById("sidebar");
+
 let sending = false;
+let chats = [];
+let currentId = null;
+let recognition = null;
 
-
-function cleanReply(value) {
-    return String(value ?? "")
-        .replace(/\r\n?/g, "\n")
-        .replace(/```[a-zA-Z0-9_-]*\n?/g, "")
-        .replace(/```/g, "")
-        .replace(/^#{1,6}\s+/gm, "")
-        .replace(/\*\*(.*?)\*\*/g, "$1")
-        .replace(/__(.*?)__/g, "$1")
-        .replace(/\*([^\s*][^*\n]*?[^\s*])\*/g, "$1")
-        .replace(/^\s*[-*+]\s+/gm, "• ")
-        .replace(/^\s*>\s?/gm, "")
-        .replace(/`([^`]+)`/g, "$1")
-        .replace(/[ \t]+\n/g, "\n")
-        .replace(/\n{3,}/g, "\n\n")
-        .trim();
+function makeId(){
+  return Date.now().toString(36) + Math.random().toString(36).slice(2,8);
 }
-
-function addMessage(text, type) {
-    const welcome = document.getElementById("welcome");
-    if (welcome) welcome.remove();
-
-    const bubble = document.createElement("div");
-    bubble.className = "message " + type;
-    bubble.textContent = text;
-    chat.appendChild(bubble);
-    chat.scrollTop = chat.scrollHeight;
-    return bubble;
+function loadChats(){
+  try{
+    const saved = JSON.parse(localStorage.getItem("abees_ai_chats") || "[]");
+    chats = Array.isArray(saved) ? saved : [];
+  }catch(e){ chats = []; }
 }
+function saveChats(){
+  try{
+    localStorage.setItem("abees_ai_chats", JSON.stringify(chats));
+  }catch(e){ statusBox.textContent = "Kaydinta browser-ka way buuxsantay."; }
+}
+function activeChat(){
+  return chats.find(c => c.id === currentId);
+}
+function createChat(){
+  const item = {id:makeId(), title:"Sheeko cusub", messages:[], updated:Date.now()};
+  chats.unshift(item);
+  currentId = item.id;
+  saveChats();
+  renderChat();
+  renderHistory();
+  input.focus();
+}
+function renderHistory(){
+  historyBox.replaceChildren();
+  chats.forEach(item=>{
+    const b=document.createElement("button");
+    b.className="history-item"+(item.id===currentId?" active":"");
+    b.textContent=item.title || "Sheeko cusub";
+    b.title=item.title || "Sheeko cusub";
+    b.onclick=()=>{
+      currentId=item.id;
+      renderChat();
+      renderHistory();
+      if(innerWidth<=700) sidebar.classList.add("hidden");
+    };
+    historyBox.appendChild(b);
+  });
+}
+function addWelcome(){
+  const box=document.createElement("div");
+  box.className="welcome";
+  box.innerHTML='<div class="lion">🦁</div><h2>ABEES AI</h2><p>Ku soo dhowow ABEES AI.</p><p>Sideen maanta kuu caawin karaa?</p>';
+  chat.appendChild(box);
+}
+function addBubble(message, role, save=true){
+  const wrap=document.createElement("div");
+  wrap.className="message "+(role==="user"?"user":"bot");
+  const content=document.createElement("div");
+  content.textContent=String(message ?? "");
+  wrap.appendChild(content);
 
-async function sendMessage() {
-    const text = input.value.trim();
-    if (!text || sending) return;
+  if(role!=="user"){
+    const tools=document.createElement("div");
+    tools.className="message-tools";
+    const copy=document.createElement("button");
+    copy.textContent="Nuqul ka samee";
+    copy.onclick=async()=>{
+      try{
+        await navigator.clipboard.writeText(String(message ?? ""));
+        copy.textContent="Waa la koobiyeeyay";
+        setTimeout(()=>copy.textContent="Nuqul ka samee",1500);
+      }catch(e){ copy.textContent="Nuqul lama samayn"; }
+    };
+    tools.appendChild(copy);
+    wrap.appendChild(tools);
+  }
+  chat.appendChild(wrap);
+  chat.scrollTop=chat.scrollHeight;
 
-    addMessage(text, "user");
-    input.value = "";
-    sending = true;
-    send.disabled = true;
-
-    const waiting = addMessage("ABEES AI ayaa fikiraya...", "bot");
-
-    try {
-        const response = await fetch("/chat", {
-            method: "POST",
-            headers: {"Content-Type": "application/json"},
-            body: JSON.stringify({message: text})
-        });
-
-        const data = await response.json();
-        waiting.textContent = cleanReply(data.reply || "Jawaab lama helin.");
-    } catch (error) {
-        waiting.textContent = "Xiriirka ABEES AI wuu go'ay. Fadlan mar kale isku day.";
-    } finally {
-        sending = false;
-        send.disabled = false;
-        input.focus();
+  if(save){
+    const item=activeChat();
+    if(item){
+      item.messages.push({role, text:String(message ?? "")});
+      item.updated=Date.now();
+      if(role==="user" && item.messages.length===1){
+        item.title=String(message).slice(0,42);
+      }
+      saveChats();
+      renderHistory();
     }
+  }
+  return content;
 }
+function renderChat(){
+  chat.replaceChildren();
+  const item=activeChat();
+  if(!item || !item.messages.length){addWelcome();return;}
+  item.messages.forEach(m=>addBubble(m.text,m.role,false));
+  chat.scrollTop=chat.scrollHeight;
+}
+function cleanReply(value){
+  return String(value ?? "").replace(/\r\n?/g,"\n").trim();
+}
+async function sendMessage(){
+  const text=input.value.trim();
+  if(!text || sending) return;
 
-function newChat() {
-    chat.innerHTML = `
-        <div class="welcome" id="welcome">
-            <div class="lion"></div>
-            <h2>ABEES AI</h2>
-            <p>Ku soo dhowow Libaaxa Yar!</p>
-            <p>Sideen maanta kuu caawin karaa?</p>
-        </div>`;
-    input.value = "";
+  if(!activeChat()) createChat();
+  addBubble(text,"user");
+  input.value="";
+  input.style.height="auto";
+  sending=true;
+  send.disabled=true;
+  statusBox.textContent="ABEES AI ayaa jawaab diyaarinaya...";
+
+  const waiting=addBubble("Fadlan sug...","assistant",false);
+  try{
+    const response=await fetch("/chat",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({message:text})
+    });
+    let data={};
+    try{data=await response.json();}catch(e){}
+    if(!response.ok){
+      throw new Error(data.reply || "Server-ku ma aqbalin codsiga.");
+    }
+    waiting.textContent=cleanReply(data.reply || "Jawaab lama helin.");
+    const item=activeChat();
+    if(item){
+      item.messages.push({role:"assistant",text:waiting.textContent});
+      item.updated=Date.now();
+      saveChats();
+    }
+    const tools=document.createElement("div");
+    tools.className="message-tools";
+    const copy=document.createElement("button");
+    copy.textContent="Nuqul ka samee";
+    copy.onclick=async()=>{
+      try{await navigator.clipboard.writeText(waiting.textContent);copy.textContent="Waa la koobiyeeyay";}
+      catch(e){copy.textContent="Nuqul lama samayn";}
+    };
+    tools.appendChild(copy);
+    waiting.parentElement.appendChild(tools);
+  }catch(error){
+    waiting.textContent="Xiriirka ABEES AI wuu go'ay ama cilad ayaa dhacday. Fadlan mar kale isku day.";
+    statusBox.textContent=error.message || "Cilad ayaa dhacday.";
+  }finally{
+    sending=false;
+    send.disabled=false;
     input.focus();
-}
-
-input.addEventListener("keydown", function(e) {
-    if (e.key === "Enter" && !e.shiftKey) {
-        e.preventDefault();
-        sendMessage();
+    if(!statusBox.textContent.startsWith("Cilad") &&
+       !statusBox.textContent.startsWith("Server")){
+      statusBox.textContent="";
     }
+    chat.scrollTop=chat.scrollHeight;
+  }
+}
+function toggleTheme(){
+  document.body.classList.toggle("light");
+  localStorage.setItem("abees_ai_theme",
+    document.body.classList.contains("light")?"light":"dark");
+}
+function clearHistory(){
+  if(!confirm("Ma hubtaa inaad tirtirayso dhammaan sheekooyinka kaydsan?")) return;
+  chats=[];
+  currentId=null;
+  saveChats();
+  renderHistory();
+  renderChat();
+}
+function exportChats(){
+  const blob=new Blob([JSON.stringify(chats,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;a.download="abees-ai-sheekooyin.json";a.click();
+  URL.revokeObjectURL(url);
+}
+function startVoice(){
+  const Speech=window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!Speech){
+    statusBox.textContent="Browser-kan ma taageerayo cod ku gelinta.";
+    return;
+  }
+  if(recognition){recognition.stop();recognition=null;return;}
+  recognition=new Speech();
+  recognition.lang="so-SO";
+  recognition.interimResults=false;
+  recognition.onresult=e=>{
+    input.value+=(input.value?" ":"")+e.results[0][0].transcript;
+    input.dispatchEvent(new Event("input"));
+  };
+  recognition.onerror=()=>statusBox.textContent="Codka lama aqoonsan. Mar kale isku day.";
+  recognition.onend=()=>{recognition=null;};
+  statusBox.textContent="Hadda hadal...";
+  recognition.start();
+}
+document.getElementById("newChat").onclick=createChat;
+document.getElementById("headerNew").onclick=createChat;
+document.getElementById("themeButton").onclick=toggleTheme;
+document.getElementById("headerTheme").onclick=toggleTheme;
+document.getElementById("clearChats").onclick=clearHistory;
+document.getElementById("exportChats").onclick=exportChats;
+document.getElementById("voice").onclick=startVoice;
+document.getElementById("send").onclick=sendMessage;
+document.getElementById("mobileMenu").onclick=()=>sidebar.classList.remove("hidden");
+document.getElementById("closeMenu").onclick=()=>sidebar.classList.add("hidden");
+
+input.addEventListener("keydown",e=>{
+  if(e.key==="Enter" && !e.shiftKey){
+    e.preventDefault();
+    sendMessage();
+  }
+});
+input.addEventListener("input",function(){
+  this.style.height="auto";
+  this.style.height=Math.min(this.scrollHeight,160)+"px";
 });
 
-input.addEventListener("input", function() {
-    this.style.height = "auto";
-    this.style.height = Math.min(this.scrollHeight, 140) + "px";
-});
+loadChats();
+if(localStorage.getItem("abees_ai_theme")==="light"){
+  document.body.classList.add("light");
+}
+if(chats.length){
+  currentId=chats[0].id;
+}
+renderHistory();
+renderChat();
 </script>
-
 </body>
 </html>
-

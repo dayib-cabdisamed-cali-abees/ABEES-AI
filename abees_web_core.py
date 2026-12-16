@@ -106,7 +106,7 @@ def gemini_jawaab(su_aal, json_mode=False):
         )
 
         try:
-            with urllib.request.urlopen(codsi, timeout=90) as jawaab:
+            with urllib.request.urlopen(codsi, timeout=20) as jawaab:
                 natiijo = json.loads(jawaab.read().decode('utf-8'))
 
             musharax = natiijo.get('candidates', [{}])[0]
@@ -133,18 +133,18 @@ def gemini_jawaab(su_aal, json_mode=False):
 
         except urllib.error.HTTPError as qalad:
             if isku_day < 2 and qalad.code in (429, 500, 502, 503, 504):
-                time.sleep(2 if isku_day == 0 else 4)
+                time.sleep(0.5)
                 continue
-            return 'Cilad Gemini HTTP: ' + str(qalad.code)
+            return 'Gemini hadda lama heli karo. Fadlan mar kale isku day.'
 
         except (urllib.error.URLError, TimeoutError) as qalad:
             if isku_day < 2:
-                time.sleep(2 if isku_day == 0 else 4)
+                time.sleep(0.5)
                 continue
-            return 'Cilad xiriir: ' + str(qalad)
+            return 'Xiriirka adeegga AI hadda ma shaqaynayo. Fadlan mar kale isku day.'
 
         except Exception as qalad:
-            return 'Cilad Gemini: ' + str(qalad)
+            return 'Jawaabta hadda lama diyaarin karin. Fadlan mar kale isku day.'
 
     return 'Gemini hadda lama heli karo.'
 
@@ -250,6 +250,118 @@ def world_clock_jawaab(q):
             return f"Saacadda {magaalo.title()} waa {saacad}. Taariikhda: {taariikh}. Xaaladda: {xaalad}."
     return None
 
+
+# ABEES_GROQ_PRIMARY_V1
+def groq_jawaab(su_aal):
+    import json
+    import urllib.request
+    import urllib.error
+    from pathlib import Path
+
+    try:
+        key = (Path.home() / ".groq_api_key").read_text().strip()
+        if not key:
+            raise ValueError("Groq API key madhan")
+
+        messages = []
+        system_prompt = globals().get("SYSTEM_PROMPT")
+        if system_prompt:
+            messages.append({
+                "role": "system",
+                "content": str(system_prompt)
+            })
+
+        history = globals().get("taariikh", [])
+        for item in history[-12:]:
+            role = item.get("role", "")
+            if role == "model":
+                role = "assistant"
+            if role not in ("user", "assistant"):
+                continue
+
+            content = item.get("content")
+            if content is None:
+                parts = item.get("parts", [])
+                content = " ".join(
+                    p.get("text", "") for p in parts
+                    if isinstance(p, dict)
+                )
+            if isinstance(content, str) and content.strip():
+                messages.append({
+                    "role": role,
+                    "content": content
+                })
+
+        qoraal_luuqad = str(su_aal).lower()
+        language_code = (
+            "2" if re.search(r"[\u0600-\u06FF]", qoraal_luuqad)
+            else "3" if re.search(
+                r"\b(the|what|who|why|how|when|where|is|are|was|were|explain|define|tell|please|hello|capital|country|history|science|economics|technology)\b",
+                qoraal_luuqad
+            )
+            else "1"
+        )
+        language_name = {
+            "1": "Af-Soomaali",
+            "2": "Carabi",
+            "3": "English"
+        }.get(language_code, "Af-Soomaali")
+
+        messages.append({
+            "role": "system",
+            "content": (
+                "Jawaabta oo dhan ku qor " + language_name +
+                ". Ha isku darin luuqado. Raac luuqadda su'aasha."
+            )
+        })
+
+        messages.append({"role": "user", "content": su_aal})
+
+        body = {
+            "model": "openai/gpt-oss-20b",
+            "messages": messages,
+            "max_completion_tokens": 2048,
+            "reasoning_effort": "low",
+            "include_reasoning": False
+        }
+
+        req = urllib.request.Request(
+            "https://api.groq.com/openai/v1/chat/completions",
+            data=json.dumps(body).encode("utf-8"),
+            headers={
+                "Authorization": "Bearer " + key,
+                "User-Agent": "ABEES-AI/1.0",
+                "Content-Type": "application/json"
+            },
+            method="POST"
+        )
+
+        with urllib.request.urlopen(req, timeout=35) as response:
+            data = json.loads(response.read().decode("utf-8"))
+
+        answer = data["choices"][0]["message"].get("content", "")
+        if not isinstance(answer, str) or not answer.strip():
+            raise ValueError("Groq jawaab madhan ayuu soo celiyey")
+
+        if isinstance(history, list):
+            history.append({
+                "role": "user",
+                "parts": [{"text": su_aal}]
+            })
+            history.append({
+                "role": "model",
+                "parts": [{"text": answer.strip()}]
+            })
+            del history[:-12]
+
+        return answer.strip()
+
+    except Exception as error:
+        print("GROQ ERROR:", type(error).__name__, str(error)[:250])
+        print("GROQ: Waxaa la isticmaalayaa Gemini fallback.")
+        return gemini_jawaab(su_aal)
+
+
 def jawaab(q):
     global luuqad
     import re
@@ -264,8 +376,11 @@ def jawaab(q):
             "history", "science", "capital", "country", "language"
         }
         erayada = set(re.findall(r"[a-z]+", qoraal))
-        luuqad = "3" if erayada & erayo_ingiriisi else "1"
-
+        luuqad = (
+            "2" if re.search(r"[\u0600-\u06FF]", qoraal)
+            else "3" if erayada & erayo_ingiriisi
+            else "1"
+        )
     if q in ['bax', 'exit', 'quit']:
         return '__BAX__'
     if q in ['magacaa', 'what is your name']:
@@ -280,7 +395,7 @@ def jawaab(q):
         elif luuqad == '2':
             return 'Dayib Cabdisamed Cali Abees هو مؤسس ومبتكر مشروع ABEES AI.'
         else:
-            return 'Dayib Cabdisamed Cali Abees is the founder and creator of ABEES AI, the Little Lion. The project idea began in late 2024.'
+            return 'Dayib Cabdisamed Cali Abees is the founder and creator of ABEES AI, . The project idea began in late 2024.'
     waqtiga = world_clock_jawaab(q)
     if waqtiga is not None:
         return waqtiga
@@ -288,10 +403,22 @@ def jawaab(q):
     natiijo = xisaab(q)
     if natiijo is not None:
         return natiijo
+    # ABEES_LIVE_SEARCH_PRIORITY
+    erayo_xog_cusub = (
+        "maanta", "hadda", "ugu dambeeyay", "wararkii",
+        "war cusub", "xalay", "saaka", "dhawaan",
+        "latest", "today", "current", "breaking",
+        "news", "this week", "yesterday", "recent",
+        "2026", "youtube"
+    )
+    su_aal_cusub = q.lower()
+    if any(e in su_aal_cusub for e in erayo_xog_cusub):
+        return gemini_jawaab(q)
+
     from knowledge_engine import aqoon_raadso
 
     jawaab_aqoon = aqoon_raadso(q, luuqad)
     if jawaab_aqoon is not None:
-        return f'{jawaab_aqoon}\n\n📚 *Isha: Aqoonta Gudaha (3,000+)*'
+        return f'{jawaab_aqoon}\n\n📚 *Isha: Aqoonta ABEES AI*'
 
-    return gemini_jawaab(q)
+    return groq_jawaab(q)
